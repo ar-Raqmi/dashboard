@@ -8,7 +8,7 @@ interface Shortcuts {
   onEscape: () => void;
 }
 
-/** Ctrl/Cmd+K and Ctrl/Cmd+B work anywhere; the single-letter keys stay quiet while typing or when a dialog is open. */
+/** Ctrl/Cmd+K and Ctrl/Cmd+B work anywhere; Escape and the single-letter keys stay quiet while typing or when a dialog is open. */
 export function useGlobalShortcuts(handlers: Shortcuts) {
   const latest = useRef(handlers);
   latest.current = handlers;
@@ -27,7 +27,7 @@ export function useGlobalShortcuts(handlers: Shortcuts) {
         const s = useStore.getState();
         void s.updatePreferences({ sidebarCollapsed: !s.preferences.sidebarCollapsed }).catch(() => undefined);
       }
-      else if (e.key === 'Escape') latest.current.onEscape();
+      else if (e.key === 'Escape' && !hasDialog && !isTyping) latest.current.onEscape();
       else if (key === 'n' && plain) { e.preventDefault(); latest.current.onNewTask(); }
       else if (key === 'q' && plain) { e.preventDefault(); latest.current.onNewNote(); }
       else if (e.key === '/' && plain) { e.preventDefault(); latest.current.onSearch(); }

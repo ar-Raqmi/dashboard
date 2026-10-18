@@ -13,6 +13,7 @@ import { OverviewPage } from '@/features/overview/OverviewPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 import { SpiritualPage } from '@/features/spiritual/SpiritualPage';
 import { NewTaskModal } from '@/features/tasks/NewTaskModal';
+import { TaskDrawer } from '@/features/tasks/TaskDrawer';
 import { TasksPage } from '@/features/tasks/TasksPage';
 import { brandSlug } from '@/features/brand/brand';
 import { downloadScreenshot, exportWorkspace } from '@/lib/workspaceExport';
@@ -60,7 +61,7 @@ export function Workspace() {
     onSearch: () => setSearchOpen(open => !open),
     onNewTask: () => setNewTask(true),
     onNewNote: () => setNoteEditor('new'),
-    onEscape: () => setMobileNav(false),
+    onEscape: () => { setMobileNav(false); setSelectedTask(null); },
   });
 
   function navigate(next: Page) {
@@ -115,7 +116,7 @@ export function Workspace() {
         <div className="page-content">
           <PageHeading page={page} refreshing={refreshing} onRefresh={() => void refresh()} action={primaryAction}/>
           {store.status === 'error' && <div className="security-notice"><Icon name="info" size={19}/><p><strong>Could not load your workspace.</strong> {store.error} <button className="text-button" style={{ display: 'inline-flex' }} onClick={() => void refresh()}>Try again</button></p></div>}
-          <div className={`content-grid ${activeTask ? 'has-task-detail' : ''}`}>
+          <div className="content-grid">
             <div className="primary-content" key={page}>
               {store.status === 'loading' ? <div className="chart-canvas is-loading" aria-label="Loading your workspace"><div className="chart-skeleton"><div/><div/><div/><div/></div></div> : <>
                 {page === 'Overview' && <OverviewPage selectedTaskId={selectedTask || undefined} onSelectTask={t => setSelectedTask(t.id)} onAddTask={() => setNewTask(true)} onOpenNote={setNoteEditor} onEvent={setEventDetail} onOpenDay={date => { navigate('Calendar'); setCalendarDate(date); }} onOpenAuthenticator={() => navigate('Authenticator')} onAddAccount={() => { navigate('Authenticator'); setAddingAccount(true); }} navigate={navigate} notify={notify}/>}
@@ -129,12 +130,13 @@ export function Workspace() {
                 {page === 'Settings' && <SettingsPage theme={theme} setTheme={setTheme} notify={notify}/>}
               </>}
             </div>
-            <ContextRail page={page} activeTask={activeTask} onCloseTask={() => setSelectedTask(null)} onDeleteTask={task => setConfirmDelete({ type: 'task', item: task })} onOpenEvent={setEventDetail} onOpenCalendar={() => navigate('Calendar')} notify={notify}/>
+            <ContextRail page={page} onOpenEvent={setEventDetail} onOpenCalendar={() => navigate('Calendar')}/>
           </div>
           <Footer/>
         </div>
       </main>
     </div>
+    <TaskDrawer task={activeTask} onClose={() => setSelectedTask(null)} onDelete={task => setConfirmDelete({ type: 'task', item: task })} onNotice={notify}/>
 
     {newTask && <NewTaskModal onClose={() => setNewTask(false)} onCreated={m => { setNewTask(false); notify(m); }}/>}
     {newGoal && <NewGoalModal onClose={() => setNewGoal(false)} onCreated={m => { setNewGoal(false); notify(m); }}/>}

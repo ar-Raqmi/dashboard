@@ -106,7 +106,8 @@
   .workspace-footer > span:last-child { font-size: 0; gap: 0; }
   .workspace-footer .footer-divider { display: none; }
   .workspace-footer .footer-brand { font-size: 12px; }
-  .context-rail.detail-rail { top: 56px; width: min(330px, 90vw); }
+  .task-drawer { top: 56px; width: 100%; border-left: 0; }
+  .task-drawer-scrim { top: 56px; }
   .toast { left: 50%; bottom: 18px; width: max-content; font-size: 11px; }
   .modal-backdrop { padding: 15px; }
   .modal { max-height: calc(100dvh - 30px); border-radius: 10px; }

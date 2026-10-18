@@ -1,0 +1,33 @@
+/* A slide-over pinned below the top bar: its header and footer stay on screen whatever the page scroll, and only the body scrolls. */
+.task-drawer { position: fixed; top: 64px; right: 0; bottom: 0; z-index: 40; width: clamp(340px, 28vw, 420px); display: flex; flex-direction: column; background: var(--bg0); border-left: 1px solid var(--border); box-shadow: -24px 0 48px rgba(0,0,0,.22); animation: drawer-in .32s cubic-bezier(.32,.72,0,1) both; }
+.task-drawer.closing { animation: drawer-out .2s cubic-bezier(.4,0,1,1) both; }
+.task-drawer:focus { outline: none; }
+.task-drawer-scrim { display: none; }
+.task-drawer-head { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px 12px 24px; border-bottom: 1px solid var(--border); }
+.task-drawer-head > span { min-width: 0; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.task-drawer-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px 28px; scrollbar-width: thin; scrollbar-color: var(--muted) transparent; animation: fade-in .2s ease-out both; }
+.task-drawer-foot { flex-shrink: 0; display: flex; align-items: center; padding: 12px 24px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--border); }
+.task-drawer-foot > .danger-button { font-size: 11px; }
+
+.task-drawer-body > h2 { font-size: 20px; line-height: 1.4; overflow-wrap: anywhere; }
+.detail-complete { margin-top: 20px; width: 100%; }
+.detail-complete.completed { color: var(--green); }
+.detail-fields { margin-top: 24px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 10px 0; }
+.detail-field { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 11px; }
+.detail-field > span:first-child { color: var(--muted); width: 72px; flex-shrink: 0; }
+.detail-field > select, .detail-field > input, .detail-field > .date-field, .detail-repeat { flex: 1; min-width: 0; }
+.detail-fields select, .detail-fields input { width: 100%; font-size: 11px; background: transparent; height: 30px; border-color: transparent; padding: 0 5px; }
+/* Selects inset their text by a few pixels of their own; matching it on inputs and plain values lines up the value column. */
+.detail-fields input, .detail-repeat { padding-left: 9px; }
+.detail-fields select:hover, .detail-fields input:hover { background: var(--bg1); border-color: var(--border); }
+.detail-fields select:disabled, .detail-fields input:disabled { cursor: not-allowed; opacity: .7; }
+.detail-repeat { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.detail-repeat > .text-button { font-size: 11px; white-space: nowrap; }
+.description-label { display: block; font-size: 12px; margin-top: 22px; color: var(--subtle); }
+.description-label textarea { margin-top: 10px; display: block; background: transparent; border-color: transparent; font-size: 12px; color: var(--subtle); padding: 8px; margin-left: -8px; width: calc(100% + 16px); min-height: 96px; field-sizing: content; overflow-wrap: anywhere; scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
+.description-label textarea:hover, .description-label textarea:focus { background: var(--bg1); border-color: var(--border); }
+.detail-activity { border-top: 1px solid var(--border); padding-top: 20px; margin-top: 18px; }
+.detail-activity h3 { font-size: 12px; font-weight: 510; }
+.detail-activity > div { display: flex; align-items: flex-start; gap: 9px; margin-top: 16px; }
+.detail-activity p { font-size: 11px; color: var(--subtle); overflow-wrap: anywhere; }
+.detail-activity small { display: block; font-size: 9px; color: var(--muted); margin-top: 7px; }

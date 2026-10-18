@@ -4,7 +4,7 @@ import { downloadFile, dueLabel, todayKey } from '@/lib/date';
 import { Icon } from '@/components/Icon';
 import { brandSlug } from '@/features/brand/brand';
 import { PriorityMark } from '@/features/tasks/PriorityMark';
-import { statusLabel } from '@/features/tasks/TaskDetail';
+import { statusLabel } from '@/features/tasks/TaskDrawer';
 
 type Tab = 'all' | 'today' | 'upcoming' | 'completed';
 type SortKey = 'title' | 'due' | 'priority';
