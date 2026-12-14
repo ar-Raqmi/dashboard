@@ -1,6 +1,7 @@
 import { login, logout, readSessionToken, requireUser, sessionCookie, type AuthUser } from './auth';
 import { assert, Db, HttpError, type Env } from './db';
 import { checkOrigin, json, readJson } from './http';
+import { McpEndpoint } from './mcp/McpEndpoint';
 import { mutations, queries, services, type Args, type ProcedureTable, type Services } from './procedures';
 
 /** Everything a signed-in request needs, built once per request. */
@@ -35,6 +36,8 @@ export class ApiRouter {
 
     if (path === '/auth/login' && method === 'POST') return this.login(db, request);
     if (path === '/auth/logout' && method === 'POST') return this.logout(db, request);
+    // Bearer-token auth for AI assistants; every other route below needs the session cookie.
+    if (path === '/mcp') return new McpEndpoint(db, this.env).handle(request);
 
     const user = await requireUser(db, request);
     const session: Session = { db, user, token: readSessionToken(request) ?? '', services: services(db, this.env, user) };

@@ -113,6 +113,15 @@ export class TaskService extends BaseService {
     return { success: true };
   }
 
+  /** Marks a task done without flipping it back if it already is; a repeating task completes the given or next open occurrence. */
+  async complete(args: { id?: unknown; occurrenceDate?: unknown; today?: unknown }) {
+    const task = await this.owned<TaskRow>('Task', args.id, 'Task');
+    if (!task.rrule) return this.update({ id: task.id, status: 'completed', today: args.today });
+    const date = optDate(args.occurrenceDate) ?? (await this.list({ today: args.today })).tasks.find(t => t.id === task.id)?.occurrenceDate;
+    assert(date, 400, 'This repeating task has no open occurrence left');
+    return this.setOccurrence({ id: task.id, date, status: 'completed' });
+  }
+
   private async logCompletion(id: string, completed: boolean, today: unknown) {
     const log = await this.meta().get<CompletionLog>(COMPLETION_LOG, {});
     if (completed) log[id] = optDate(today) || new Date().toISOString().slice(0, 10);
