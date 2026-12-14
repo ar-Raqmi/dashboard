@@ -20,14 +20,20 @@ const addDays = (date: string, days: number) => {
 /** Read-expansion window: 90 days of history to 365 days ahead of `today`. */
 export const recurrenceWindow = (today: string) => ({ start: addDays(today, -90), end: addDays(today, 365) });
 
+/** The rule anchored at noon UTC on `dtstart`, or null when it does not parse. */
+function parseRule(rrule: string, dtstart: string) {
+  try {
+    return rrulestr(`DTSTART:${dtstart.replace(/-/g, '')}T120000Z\nRRULE:${rrule}`);
+  } catch {
+    return null;
+  }
+}
+
 /** Occurrence dates (yyyy-MM-dd) of an RRULE between two inclusive dates. */
 export function expandDates(rrule: string, dtstart: string, start: string, end: string): string[] {
-  try {
-    const rule = rrulestr(`DTSTART:${dtstart.replace(/-/g, '')}T120000Z\nRRULE:${rrule}`);
-    return [...new Set(rule.between(new Date(`${start}T00:00:00Z`), new Date(`${end}T23:59:59Z`), true).map(toDateStr))];
-  } catch {
-    return [];
-  }
+  const rule = parseRule(rrule, dtstart);
+  if (!rule) return [];
+  return [...new Set(rule.between(new Date(`${start}T00:00:00Z`), new Date(`${end}T23:59:59Z`), true).map(toDateStr))];
 }
 
 /**
@@ -35,13 +41,20 @@ export function expandDates(rrule: string, dtstart: string, start: string, end: 
  * been completed or skipped.
  */
 export function nextTaskOccurrence(rrule: string, dtstart: string, id: string, today: string, exceptions: ExceptionMap): string | null {
+  const rule = parseRule(rrule, dtstart);
+  if (!rule) return null;
   const { end } = recurrenceWindow(today);
-  const dates = expandDates(rrule, dtstart, today > dtstart ? today : dtstart, end);
-  for (const date of dates) {
+  let next: string | null = null;
+  // Walk the rule and stop at the first open date: expanding the whole year ahead cost more CPU than a free Workers request allows.
+  rule.all(at => {
+    const date = toDateStr(at);
+    if (date > end) return false;
     const status = exceptions[`${id}::${date}`]?.status;
-    if (status !== 'completed' && status !== 'cancelled') return date;
-  }
-  return null;
+    if (date < today || status === 'completed' || status === 'cancelled') return true;
+    next = date;
+    return false;
+  });
+  return next;
 }
 
 /** Expands recurring calendar events into concrete instances, applying overrides. */
