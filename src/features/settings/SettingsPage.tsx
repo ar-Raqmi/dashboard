@@ -12,6 +12,7 @@ import { BrandIconGroup } from './BrandIconGroup';
 import { DateFormatGroup } from './DateFormatGroup';
 import { TimeZoneGroup } from './TimeZoneGroup';
 import { PasswordGroup } from './PasswordGroup';
+import { ConnectionsGroup } from './ConnectionsGroup';
 
 /** Seeded by the server but not rendered anywhere on the Overview yet, so a toggle would do nothing. */
 const WIDGETS_WITHOUT_EFFECT = ['clock', 'files'];
@@ -53,6 +54,8 @@ export function SettingsPage({ theme, setTheme, notify }: { theme: Theme; setThe
     </div>
 
     <PasswordGroup notify={notify}/>
+
+    <ConnectionsGroup notify={notify}/>
 
     <AppGroup/>
 
