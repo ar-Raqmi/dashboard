@@ -43,6 +43,7 @@ It is single-user by design: there is no sign-up screen, and you create the logi
 - Light and dark Everforest themes, a ⌘K search palette and [keyboard shortcuts](#keyboard-shortcuts).
 - An installable PWA with an offline screen.
 - Export the whole workspace to JSON, or save a screenshot of the page.
+- An [MCP server](#connect-an-ai-assistant-mcp), so an AI assistant can work in it with a token you can revoke.
 
 ## Make it yours
 
@@ -146,6 +147,39 @@ Secrets are encrypted with AES-GCM, using the first 32 characters of `JWT_SECRET
 > - If it **changes**, old entries can no longer be decrypted. They are marked **undecryptable** and never show a wrong code. Keep the secret stable, or re-add the accounts after changing it.
 > - Use the same value locally (`.dev.vars`) as in production if your local setup reads production data.
 
+## Connect an AI assistant (MCP)
+
+The API also speaks the [Model Context Protocol](https://modelcontextprotocol.io/), so an AI assistant can read and update your tasks, calendar, notes and projects. The server lives at `https://<your-site>/api/mcp` (Streamable HTTP, stateless) and sits behind its own tokens, separate from your password.
+
+1. Open **Settings → AI assistants (MCP)**, name a token (one per assistant) and choose **Read and write** or **Read only**.
+2. Copy the token. It starts with `dash_` and is **shown only once**. Only a SHA-256 hash of it is stored.
+3. Give it to the assistant as an `Authorization: Bearer` header:
+
+```bash
+# Claude Code
+claude mcp add --transport http dashboard https://<your-site>/api/mcp --header "Authorization: Bearer <token>"
+```
+
+```yaml
+# Hermes Agent (~/.hermes/config.yaml); put DASHBOARD_MCP_TOKEN=<token> in ~/.hermes/.env
+mcp_servers:
+  dashboard:
+    url: https://<your-site>/api/mcp
+    headers:
+      Authorization: "Bearer ${DASHBOARD_MCP_TOKEN}"
+```
+
+Any other client that supports remote MCP servers with a custom header works the same way.
+
+| Access | Tools |
+| --- | --- |
+| Read only | `get_today`, `list_tasks`, `list_events`, `list_notes`, `get_note`, `list_goals`, `list_files` |
+| Read and write | All of the above, plus create, update, complete and delete for tasks, events and notes, and `create_goal`, `add_milestone`, `update_milestone` |
+
+What a token can **never** reach: your Authenticator codes, your password, file contents and the rest of the app's API (which only accepts the sign-in cookie). Revoking a token in Settings cuts its assistant off at once, and **last used** shows when each one was last active.
+
+"Today" follows the **Time zone** setting. When that is *Follow device*, the server uses the time zone Cloudflare places the assistant's IP in.
+
 ## Keyboard shortcuts
 
 | Keys | Action |
@@ -168,6 +202,7 @@ The single-letter keys do nothing while you are typing in a field or while a dia
 - **Aladhan guesses unknown cities.** Check the time zone shown next to the times, or use coordinates.
 - **JAKIM is Malaysia only.** Outside Malaysia, use Aladhan.
 - **The Authenticator has no QR scanner**, and its key is the first 32 characters of `JWT_SECRET`, not a derived key.
+- **MCP tokens do not expire.** Revoke the ones you no longer use; *last used* in Settings helps you spot them.
 - **No automated tests yet.** `npm run typecheck` and the build are the only checks.
 
 ## Contributing
