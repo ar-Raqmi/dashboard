@@ -59,6 +59,31 @@ export async function logout(db: Db, token: string | null) {
   if (token) await db.run('DELETE FROM Session WHERE token = ?', token);
 }
 
+/** 'write' grants every MCP tool; 'read' only the read-only ones. */
+export const TOKEN_SCOPES = ['read', 'write'] as const;
+export type TokenScope = (typeof TOKEN_SCOPES)[number];
+
+/** Hex SHA-256. API tokens are random 256-bit values, so a plain hash is enough to make a leaked table useless. */
+export async function hashToken(token: string) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
+  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** Resolves a personal API token from `Authorization: Bearer`. Only the MCP endpoint accepts these; the app itself stays cookie-only. */
+export async function requireApiToken(db: Db, request: Request): Promise<{ user: AuthUser; scope: TokenScope }> {
+  const token = request.headers.get('Authorization')?.match(/^Bearer\s+(\S+)$/i)?.[1];
+  const row = token
+    ? await db.first<{ id: string; userId: string; username: string; scope: TokenScope }>(
+      'SELECT t.id, t.userId, u.username, t.scope FROM ApiToken t JOIN User u ON u.id = t.userId WHERE t.tokenHash = ?',
+      await hashToken(token),
+    )
+    : null;
+  if (!row) throw new HttpError(401, 'Missing, unknown or revoked API token.');
+  // At most one write per token per minute: an assistant can make many calls in a burst.
+  await db.run('UPDATE ApiToken SET lastUsedAt = ? WHERE id = ? AND (lastUsedAt IS NULL OR lastUsedAt < ?)', nowIso(), row.id, new Date(Date.now() - 60000).toISOString());
+  return { user: { id: row.userId, username: row.username }, scope: row.scope === 'write' ? 'write' : 'read' };
+}
+
 export async function hashPassword(password: string) {
   const salt = await bcrypt.genSalt(12);
   return { hash: await bcrypt.hash(password, salt), salt };

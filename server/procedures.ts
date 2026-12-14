@@ -1,5 +1,6 @@
 import { hashPassword, verifyPassword, type AuthUser } from './auth';
 import { assert, type Db, type Env } from './db';
+import { ApiTokenService } from './services/apiTokens';
 import { ClockService } from './services/clocks';
 import { ContentService } from './services/content';
 import { EventService } from './services/events';
@@ -31,6 +32,7 @@ export function services(db: Db, env: Env, user: AuthUser) {
     files: new FileService(db, env, user),
     content: new ContentService(db, env, user),
     prayer: new PrayerService(db, env, user),
+    apiTokens: new ApiTokenService(db, env, user),
   };
 }
 export type Services = ReturnType<typeof services>;
@@ -60,6 +62,7 @@ export const queries = (s: Services, user: AuthUser): ProcedureTable => ({
   'content:verse': args => s.content.verse(args),
   'content:hadith': args => s.content.hadith(args),
   'prayer:today': args => s.prayer.today(args),
+  'apiTokens:list': () => s.apiTokens.list(),
 });
 
 /** `sessionToken` identifies the caller's own session, which password changes must keep alive. */
@@ -107,6 +110,9 @@ export const mutations = (s: Services, db: Db, user: AuthUser, sessionToken: str
   'files:move': args => s.files.move(args),
   'files:toggleStar': args => s.files.toggleStar(args),
   'files:remove': args => s.files.remove(args),
+
+  'apiTokens:create': args => s.apiTokens.create(args),
+  'apiTokens:revoke': args => s.apiTokens.revoke(args),
 
   'auth:changePassword': async args => {
     assert(await verifyPassword(db, user.id, String(args.currentPassword ?? '')), 400, 'Current password is incorrect');
