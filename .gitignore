@@ -12,3 +12,9 @@ dist
 wrangler.toml
 
 .claude
+
+# local-only artifacts: D1 dumps hold real data, the rest are leftovers from an older Next.js/Vercel build
+backups/
+.vercel/
+.next/
+next-env.d.ts
